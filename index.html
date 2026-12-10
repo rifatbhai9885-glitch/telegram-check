@@ -6,7 +6,7 @@
     <title>TG Bot Checker</title>
     <style>
         body { font-family: sans-serif; background: #1a1a1a; color: white; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
-        .box { background: #2c2c2c; padding: 30px; border-radius: 10px; width: 300px; text-align: center; }
+        .box { background: #2c2c2c; padding: 30px; border-radius: 10px; width: 350px; text-align: center; }
         input { width: 90%; padding: 10px; margin: 10px 0; border: 1px solid #444; border-radius: 5px; background: #333; color: white; }
         button { width: 100%; padding: 10px; background: #0088cc; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; }
         button:hover { background: #006699; }
@@ -15,8 +15,8 @@
 </head>
 <body>
     <div class="box">
-        <h2>Bot Check</h2>
-        <input type="text" id="token" placeholder="Paste Token Here">
+        <h2>Bot Status Check</h2>
+        <input type="text" id="token" placeholder="Paste Your Bot Token Here">
         <button onclick="check()">Check Now</button>
         <div id="result"></div>
     </div>
@@ -24,13 +24,20 @@
         function check() {
             const token = document.getElementById('token').value.trim();
             const res = document.getElementById('result');
-            if(!token) { res.innerText = "Token empty!"; return; }
-            res.innerText = "Checking...";
+            
+            if(!token) { res.innerText = "Please enter a token!"; return; }
+            
+            res.innerText = "Connecting to server...";
+            
+            // Telegram API to verify token and get bot info
             fetch(`https://api.telegram.org/bot${token}/getMe`)
                 .then(r => r.json())
                 .then(d => {
-                    if(d.ok) res.innerText = "✅ Active: " + d.result.first_name;
-                    else res.innerText = "❌ Invalid: " + d.description;
+                    if(d.ok) {
+                        res.innerText = "✅ Success! Bot is active: " + d.result.first_name;
+                    } else {
+                        res.innerText = "❌ Invalid Token: " + d.description;
+                    }
                 })
                 .catch(e => res.innerText = "Error: " + e.message);
         }
